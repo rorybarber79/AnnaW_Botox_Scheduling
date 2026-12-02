@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin &mdash; Renew Aesthetics</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a href="index.html" class="brand">Renew Aesthetics</a>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="book.html">Book Appointment</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Bookings</h1>
+    <p class="empty-note">
+      This view reads bookings stored in <em>this browser only</em>
+      (localStorage). It will not show bookings made on another device.
+      See README.md for details and alternatives.
+    </p>
+
+    <div class="table-actions">
+      <button id="export-btn" class="btn secondary">Export as JSON</button>
+      <button id="clear-btn" class="btn danger">Clear All Bookings</button>
+    </div>
+
+    <div class="card">
+      <table class="bookings-table" id="bookings-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Treatment</th>
+            <th>Client</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th>Notes</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="bookings-body"></tbody>
+      </table>
+      <p class="empty-note" id="no-bookings" style="display:none;">
+        No bookings yet.
+      </p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Renew Aesthetics. For demonstration purposes only.
+  </footer>
+
+  <script src="assets/storage.js"></script>
+  <script src="assets/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Renew Aesthetics &mdash; Botox Appointments</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a href="index.html" class="brand">Renew Aesthetics</a>
+    <nav class="main-nav">
+      <a href="index.html">Home</a>
+      <a href="book.html">Book Appointment</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Look refreshed. Feel confident.</h1>
+      <p>
+        Renew Aesthetics offers precise, physician-guided Botox treatments
+        in a calm, welcoming setting. Book your appointment online in minutes.
+      </p>
+      <a href="book.html" class="btn">Book an Appointment</a>
+    </section>
+
+    <section>
+      <h2>Our Treatments</h2>
+      <div class="services-grid" id="services-grid"></div>
+    </section>
+
+    <section class="disclaimer">
+      <strong>Please note:</strong> this site provides scheduling only.
+      All treatments require an in-person consultation prior to the first
+      injection appointment. Pricing is discussed and confirmed at your visit.
+    </section>
+
+    <section class="card">
+      <h2>Why Choose Us</h2>
+      <p>
+        Our licensed injectors have years of experience delivering natural-looking
+        results. We take time to understand your goals and tailor each treatment
+        plan accordingly &mdash; no rushed appointments, no one-size-fits-all approach.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2026 Renew Aesthetics. For demonstration purposes only.
+  </footer>
+
+  <script src="assets/storage.js"></script>
+  <script>
+    const grid = document.getElementById('services-grid');
+    SERVICES.forEach((svc) => {
+      const el = document.createElement('div');
+      el.className = 'card service-card';
+      el.innerHTML = `<h3>${svc.name}</h3><p>${svc.duration} min appointment</p>`;
+      grid.appendChild(el);
+    });
+  </script>
+</body>
+</html>
