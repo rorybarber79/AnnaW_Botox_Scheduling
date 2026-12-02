@@ -29,7 +29,25 @@
   <main>
     <h1>Book Your Appointment</h1>
 
-    <div id="booking-form-wrapper" class="card">
+    <div id="not-configured" class="disclaimer" style="display:none;">
+      This booking system isn't connected to a database yet. See
+      <code>assets/firebase-config.js</code> and README.md for setup steps.
+    </div>
+
+    <div id="event-picker-wrapper">
+      <p class="empty-note">Choose an upcoming date to see available times.</p>
+      <div id="event-list" class="services-grid"></div>
+      <p class="empty-note" id="no-events" style="display:none;">
+        No upcoming dates are posted right now &mdash; check back soon.
+      </p>
+    </div>
+
+    <div id="booking-form-wrapper" class="card" style="display:none;">
+      <p id="selected-event-summary" class="empty-note"></p>
+      <button type="button" id="change-event-btn" class="btn secondary" style="margin-bottom:1.25rem;">
+        Choose a different date
+      </button>
+
       <form id="booking-form" novalidate>
         <div class="field">
           <label for="service">Treatment</label>
@@ -39,16 +57,10 @@
         </div>
 
         <div class="field">
-          <label for="date">Date</label>
-          <input type="date" id="date" name="date" required />
-          <div class="error-text" id="date-error">Please choose a date (today or later).</div>
-        </div>
-
-        <div class="field">
           <label>Available Time Slots</label>
           <div id="slots-grid" class="slots-grid"></div>
           <p class="empty-note" id="slots-empty" style="display:none;">
-            Pick a date to see available times.
+            All slots for this date are full.
           </p>
           <div class="error-text" id="slot-error">Please select a time slot.</div>
         </div>
@@ -76,7 +88,7 @@
           <input type="text" id="notes" name="notes" placeholder="Anything we should know?" />
         </div>
 
-        <button type="submit" class="btn">Confirm Booking</button>
+        <button type="submit" class="btn" id="submit-btn">Confirm Booking</button>
       </form>
     </div>
 
@@ -97,8 +109,7 @@
     &copy; 2026 Wrinkle Free with Whittington. For demonstration purposes only.
   </footer>
 
-  <script src="assets/storage.js"></script>
   <script src="assets/nav.js"></script>
-  <script src="assets/book.js"></script>
+  <script type="module" src="assets/book.js"></script>
 </body>
 </html>

@@ -1,53 +1,106 @@
-// Logic for book.html
+import { configured } from './firebase.js';
+import { SERVICES, getServiceName } from './services.js';
+import { generateSlotTimes, getUpcomingEvents } from './events.js';
+import { getBookingsForEvent, addBooking, countBySlot } from './bookings.js';
 
+const notConfiguredBanner = document.getElementById('not-configured');
+const eventPickerWrapper = document.getElementById('event-picker-wrapper');
+const eventList = document.getElementById('event-list');
+const noEvents = document.getElementById('no-events');
+const formWrapper = document.getElementById('booking-form-wrapper');
+const eventSummary = document.getElementById('selected-event-summary');
+const changeEventBtn = document.getElementById('change-event-btn');
 const serviceSelect = document.getElementById('service');
-const dateInput = document.getElementById('date');
 const slotsGrid = document.getElementById('slots-grid');
 const slotsEmpty = document.getElementById('slots-empty');
 const form = document.getElementById('booking-form');
-const formWrapper = document.getElementById('booking-form-wrapper');
+const submitBtn = document.getElementById('submit-btn');
 const confirmation = document.getElementById('confirmation');
 const confirmationDetails = document.getElementById('confirmation-details');
 
-let selectedSlot = null;
-
-// Populate service dropdown.
 SERVICES.forEach((svc) => {
   const opt = document.createElement('option');
   opt.value = svc.id;
-  opt.textContent = `${svc.name} (${svc.duration} min)`;
+  opt.textContent = svc.name;
   serviceSelect.appendChild(opt);
 });
 
-// Restrict date picker to today or later.
-const today = new Date();
-const todayStr = today.toISOString().split('T')[0];
-dateInput.min = todayStr;
+let selectedEvent = null;
+let selectedSlot = null;
 
-function renderSlots() {
-  const dateStr = dateInput.value;
+function formatDate(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  });
+}
+
+function renderEventList(eventsList) {
+  eventList.innerHTML = '';
+  if (eventsList.length === 0) {
+    noEvents.style.display = 'block';
+    return;
+  }
+  noEvents.style.display = 'none';
+
+  eventsList.forEach((ev) => {
+    const el = document.createElement('div');
+    el.className = 'card service-card';
+    el.style.cursor = 'pointer';
+    el.innerHTML = `
+      <h3>${formatDate(ev.date)}</h3>
+      <p>${ev.location}</p>
+      <p>${ev.startTime}&ndash;${ev.endTime}</p>
+    `;
+    el.addEventListener('click', () => selectEvent(ev));
+    eventList.appendChild(el);
+  });
+}
+
+async function selectEvent(ev) {
+  selectedEvent = ev;
+  eventPickerWrapper.style.display = 'none';
+  formWrapper.style.display = 'block';
+  eventSummary.textContent = `${formatDate(ev.date)} — ${ev.location} (${ev.startTime}–${ev.endTime})`;
+  await renderSlots();
+}
+
+changeEventBtn.addEventListener('click', () => {
+  selectedEvent = null;
+  selectedSlot = null;
+  formWrapper.style.display = 'none';
+  eventPickerWrapper.style.display = 'block';
+});
+
+async function renderSlots() {
   selectedSlot = null;
   slotsGrid.innerHTML = '';
 
-  if (!dateStr) {
+  const allSlots = generateSlotTimes(
+    selectedEvent.startTime,
+    selectedEvent.endTime,
+    selectedEvent.slotMinutes
+  );
+  const existing = await getBookingsForEvent(selectedEvent.id);
+  const counts = countBySlot(existing);
+  const maxPerSlot = selectedEvent.maxPerSlot || 1;
+
+  const openSlots = allSlots.filter((s) => (counts[s] || 0) < maxPerSlot);
+
+  if (openSlots.length === 0) {
     slotsEmpty.style.display = 'block';
     return;
   }
-
-  const slots = getAvailableSlots(dateStr);
-
-  if (slots.length === 0) {
-    slotsEmpty.textContent = 'No slots available for this date. Please choose another day.';
-    slotsEmpty.style.display = 'block';
-    return;
-  }
-
   slotsEmpty.style.display = 'none';
-  slots.forEach((slot) => {
+
+  openSlots.forEach((slot) => {
+    const spotsLeft = maxPerSlot - (counts[slot] || 0);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'slot-btn';
-    btn.textContent = slot;
+    btn.textContent = maxPerSlot > 1 ? `${slot} (${spotsLeft} left)` : slot;
     btn.addEventListener('click', () => {
       document.querySelectorAll('.slot-btn').forEach((b) => b.classList.remove('selected'));
       btn.classList.add('selected');
@@ -58,9 +111,6 @@ function renderSlots() {
   });
 }
 
-dateInput.addEventListener('change', renderSlots);
-renderSlots();
-
 function showError(id, show) {
   document.getElementById(id).style.display = show ? 'block' : 'none';
 }
@@ -70,15 +120,13 @@ function isValidEmail(value) {
 }
 
 function isValidPhone(value) {
-  const digits = value.replace(/\D/g, '');
-  return digits.length >= 7;
+  return value.replace(/\D/g, '').length >= 7;
 }
 
-form.addEventListener('submit', (e) => {
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
 
   const service = serviceSelect.value;
-  const date = dateInput.value;
   const name = document.getElementById('name').value.trim();
   const phone = document.getElementById('phone').value.trim();
   const email = document.getElementById('email').value.trim();
@@ -86,72 +134,95 @@ form.addEventListener('submit', (e) => {
 
   let valid = true;
 
-  if (!date) {
-    showError('date-error', true);
-    valid = false;
-  } else {
-    showError('date-error', false);
-  }
-
   if (!selectedSlot) {
     showError('slot-error', true);
     valid = false;
   } else {
     showError('slot-error', false);
   }
-
   if (!name) {
     showError('name-error', true);
     valid = false;
   } else {
     showError('name-error', false);
   }
-
   if (!isValidPhone(phone)) {
     showError('phone-error', true);
     valid = false;
   } else {
     showError('phone-error', false);
   }
-
   if (!isValidEmail(email)) {
     showError('email-error', true);
     valid = false;
   } else {
     showError('email-error', false);
   }
+  if (!service) valid = false;
+  if (!valid) return;
 
-  if (!service) {
-    valid = false;
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Booking…';
+
+  try {
+    // Re-check capacity right before writing, to reduce (not eliminate) the
+    // chance of a double-sold slot when two people submit at once.
+    const existing = await getBookingsForEvent(selectedEvent.id);
+    const counts = countBySlot(existing);
+    const maxPerSlot = selectedEvent.maxPerSlot || 1;
+
+    if ((counts[selectedSlot] || 0) >= maxPerSlot) {
+      await renderSlots();
+      showError('slot-error', true);
+      document.getElementById('slot-error').textContent =
+        'That slot just filled up. Please pick another time.';
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Confirm Booking';
+      return;
+    }
+
+    const booking = {
+      eventId: selectedEvent.id,
+      date: selectedEvent.date,
+      location: selectedEvent.location,
+      time: selectedSlot,
+      service,
+      name,
+      phone,
+      email,
+      notes,
+    };
+    await addBooking(booking);
+
+    formWrapper.style.display = 'none';
+    confirmation.style.display = 'block';
+    confirmationDetails.textContent =
+      `${getServiceName(service)} on ${formatDate(selectedEvent.date)} at ${selectedSlot}, ` +
+      `${selectedEvent.location}, for ${name}. A confirmation has been recorded.`;
+  } catch (err) {
+    console.error('Failed to save booking', err);
+    alert('Something went wrong saving your booking. Please try again.');
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Confirm Booking';
   }
-
-  if (!valid) {
-    return;
-  }
-
-  // Re-check the slot hasn't been taken since the page loaded (same-browser only).
-  const stillAvailable = getAvailableSlots(date).includes(selectedSlot);
-  if (!stillAvailable) {
-    renderSlots();
-    showError('slot-error', true);
-    document.getElementById('slot-error').textContent =
-      'That slot was just taken. Please pick another time.';
-    return;
-  }
-
-  const booking = addBooking({
-    service,
-    date,
-    time: selectedSlot,
-    name,
-    phone,
-    email,
-    notes,
-  });
-
-  formWrapper.style.display = 'none';
-  confirmation.style.display = 'block';
-  confirmationDetails.textContent =
-    `${getServiceName(booking.service)} on ${booking.date} at ${booking.time} ` +
-    `for ${booking.name}. A confirmation has been recorded.`;
 });
+
+async function init() {
+  if (!configured) {
+    notConfiguredBanner.style.display = 'block';
+    noEvents.style.display = 'block';
+    return;
+  }
+  try {
+    const events = await getUpcomingEvents();
+    renderEventList(events);
+  } catch (err) {
+    console.error('Failed to load events', err);
+    notConfiguredBanner.style.display = 'block';
+    notConfiguredBanner.textContent =
+      'Could not load upcoming dates. Check your Firebase setup and Firestore rules.';
+    noEvents.style.display = 'block';
+  }
+}
+
+init();

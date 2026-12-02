@@ -27,39 +27,119 @@
   </header>
 
   <main>
-    <h1>Bookings</h1>
-    <p class="empty-note">
-      This view reads bookings stored in <em>this browser only</em>
-      (localStorage). It will not show bookings made on another device.
-      See README.md for details and alternatives.
-    </p>
+    <h1>Admin</h1>
 
-    <div class="table-actions">
-      <button id="export-btn" class="btn secondary">Export as JSON</button>
-      <button id="clear-btn" class="btn danger">Clear All Bookings</button>
+    <div id="not-configured" class="disclaimer" style="display:none;">
+      This admin panel isn't connected to a database yet. See
+      <code>assets/firebase-config.js</code> and README.md for setup steps.
     </div>
 
-    <div class="card">
-      <div class="table-wrap">
-        <table class="bookings-table" id="bookings-table">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Time</th>
-              <th>Treatment</th>
-              <th>Client</th>
-              <th>Phone</th>
-              <th>Email</th>
-              <th>Notes</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="bookings-body"></tbody>
-        </table>
+    <div id="login-card" class="card" style="display:none;">
+      <h2>Sign In</h2>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required />
+        </div>
+        <div class="error-text" id="login-error">Could not sign in with that email/password.</div>
+        <button type="submit" class="btn">Sign In</button>
+      </form>
+    </div>
+
+    <div id="admin-panel" style="display:none;">
+      <div class="table-actions">
+        <span class="empty-note" id="signed-in-as"></span>
+        <button id="signout-btn" class="btn secondary">Sign Out</button>
       </div>
-      <p class="empty-note" id="no-bookings" style="display:none;">
-        No bookings yet.
-      </p>
+
+      <section class="card">
+        <h2>Post a New Date</h2>
+        <form id="event-form" novalidate>
+          <div class="field">
+            <label for="ev-date">Date</label>
+            <input type="date" id="ev-date" required />
+          </div>
+          <div class="field">
+            <label for="ev-location">Location</label>
+            <input type="text" id="ev-location" placeholder="e.g. 123 Main St, Melbourne" required />
+          </div>
+          <div class="field">
+            <label for="ev-start">Start Time</label>
+            <input type="time" id="ev-start" required />
+          </div>
+          <div class="field">
+            <label for="ev-end">End Time</label>
+            <input type="time" id="ev-end" required />
+          </div>
+          <div class="field">
+            <label for="ev-slot">Slot Length</label>
+            <select id="ev-slot">
+              <option value="10">10 minutes</option>
+              <option value="15" selected>15 minutes</option>
+              <option value="20">20 minutes</option>
+              <option value="30">30 minutes</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ev-capacity">Patients Per Slot (double-booking)</label>
+            <select id="ev-capacity">
+              <option value="1">1 (no double-booking)</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+            </select>
+          </div>
+          <button type="submit" class="btn">Post Date</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Upcoming &amp; Past Dates</h2>
+        <div class="table-wrap">
+          <table class="bookings-table" id="events-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Location</th>
+                <th>Time</th>
+                <th>Slot</th>
+                <th>Per Slot</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="events-body"></tbody>
+          </table>
+        </div>
+        <p class="empty-note" id="no-events-admin" style="display:none;">No dates posted yet.</p>
+      </section>
+
+      <section class="card">
+        <h2>Bookings</h2>
+        <div class="table-actions">
+          <button id="export-btn" class="btn secondary">Export as JSON</button>
+        </div>
+        <div class="table-wrap">
+          <table class="bookings-table" id="bookings-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Location</th>
+                <th>Treatment</th>
+                <th>Client</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="bookings-body"></tbody>
+          </table>
+        </div>
+        <p class="empty-note" id="no-bookings" style="display:none;">No bookings yet.</p>
+      </section>
     </div>
   </main>
 
@@ -67,8 +147,7 @@
     &copy; 2026 Wrinkle Free with Whittington. For demonstration purposes only.
   </footer>
 
-  <script src="assets/storage.js"></script>
   <script src="assets/nav.js"></script>
-  <script src="assets/admin.js"></script>
+  <script type="module" src="assets/admin.js"></script>
 </body>
 </html>

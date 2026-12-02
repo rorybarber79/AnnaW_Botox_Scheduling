@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Events: anyone can see what's posted; only the signed-in admin
+    // (Anna) can add/edit/remove them.
+    match /events/{eventId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Bookings: anyone can submit one (the public booking form), but the
+    // list — which contains names/phone/email — can only be read or
+    // changed by the signed-in admin.
+    match /bookings/{bookingId} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null;
+    }
+  }
+}
