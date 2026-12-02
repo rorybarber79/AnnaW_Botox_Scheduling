@@ -10,6 +10,10 @@ no build step, no framework, no server.
   enter contact details to submit a booking.
 - `admin.html` — lists submitted bookings, with export (JSON) and delete.
 
+Headings use the Fraunces font loaded from Google Fonts (CDN); body text falls
+back to system fonts if offline, so the site still works without internet,
+just with a plainer look.
+
 ## How bookings are stored (important limitation)
 
 Bookings are stored in the browser's `localStorage`, under the key

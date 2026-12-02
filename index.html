@@ -4,13 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Renew Aesthetics &mdash; Botox Appointments</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
   <header class="site-header">
-    <a href="index.html" class="brand">Renew Aesthetics</a>
+    <a href="index.html" class="brand">
+      <img src="assets/favicon.svg" alt="" />
+      Renew Aesthetics
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
     <nav class="main-nav">
-      <a href="index.html">Home</a>
+      <a href="index.html" class="active">Home</a>
       <a href="book.html">Book Appointment</a>
       <a href="admin.html">Admin</a>
     </nav>
@@ -18,16 +28,37 @@
 
   <main>
     <section class="hero">
-      <h1>Look refreshed. Feel confident.</h1>
+      <span class="eyebrow">Now booking new &amp; returning clients</span>
+      <h1>Look refreshed.<br /><em>Feel confident.</em></h1>
       <p>
         Renew Aesthetics offers precise, physician-guided Botox treatments
         in a calm, welcoming setting. Book your appointment online in minutes.
       </p>
-      <a href="book.html" class="btn">Book an Appointment</a>
+      <div class="hero-actions">
+        <a href="book.html" class="btn">Book an Appointment</a>
+        <a href="#treatments" class="btn secondary">View Treatments</a>
+      </div>
+      <div class="trust-strip">
+        <span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>
+          Licensed &amp; insured injectors
+        </span>
+        <span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          FDA-approved formulations
+        </span>
+        <span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          15-minute consultations
+        </span>
+      </div>
     </section>
 
-    <section>
-      <h2>Our Treatments</h2>
+    <section id="treatments">
+      <div class="section-heading">
+        <h2>Our Treatments</h2>
+        <p>Each plan is tailored to your anatomy and goals.</p>
+      </div>
       <div class="services-grid" id="services-grid"></div>
     </section>
 
@@ -52,12 +83,27 @@
   </footer>
 
   <script src="assets/storage.js"></script>
+  <script src="assets/nav.js"></script>
   <script>
+    const SERVICE_ICONS = {
+      glabellar: '<path d="M12 2a7 7 0 0 0-7 7c0 3 2 5 2 8h10c0-3 2-5 2-8a7 7 0 0 0-7-7z"/><line x1="9" y1="21" x2="15" y2="21"/>',
+      forehead: '<circle cx="12" cy="12" r="9"/><path d="M8 10c1.5-1.5 2.5-1.5 4 0s2.5 1.5 4 0"/>',
+      'crows-feet': '<path d="M3 12h4M17 12h4M12 3v4M12 17v4"/><circle cx="12" cy="12" r="3"/>',
+      'full-face': '<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><path d="M8 15c1.5 1 2.5 1 4 1s2.5 0 4-1"/>',
+      consult: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    };
+
     const grid = document.getElementById('services-grid');
     SERVICES.forEach((svc) => {
       const el = document.createElement('div');
       el.className = 'card service-card';
-      el.innerHTML = `<h3>${svc.name}</h3><p>${svc.duration} min appointment</p>`;
+      el.innerHTML = `
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SERVICE_ICONS[svc.id] || ''}</svg>
+        </div>
+        <h3>${svc.name}</h3>
+        <p>${svc.duration} min appointment</p>
+      `;
       grid.appendChild(el);
     });
   </script>

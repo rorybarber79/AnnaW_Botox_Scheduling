@@ -4,14 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Book an Appointment &mdash; Renew Aesthetics</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
   <header class="site-header">
-    <a href="index.html" class="brand">Renew Aesthetics</a>
+    <a href="index.html" class="brand">
+      <img src="assets/favicon.svg" alt="" />
+      Renew Aesthetics
+    </a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
     <nav class="main-nav">
       <a href="index.html">Home</a>
-      <a href="book.html">Book Appointment</a>
+      <a href="book.html" class="active">Book Appointment</a>
       <a href="admin.html">Admin</a>
     </nav>
   </header>
@@ -71,10 +81,15 @@
     </div>
 
     <div id="confirmation" class="confirmation" style="display:none;">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
       <h2>You're booked!</h2>
       <p id="confirmation-details"></p>
-      <a href="index.html" class="btn secondary">Back to Home</a>
-      <a href="book.html" class="btn secondary">Book Another</a>
+      <div class="actions">
+        <a href="index.html" class="btn secondary">Back to Home</a>
+        <a href="book.html" class="btn secondary">Book Another</a>
+      </div>
     </div>
   </main>
 
@@ -83,6 +98,7 @@
   </footer>
 
   <script src="assets/storage.js"></script>
+  <script src="assets/nav.js"></script>
   <script src="assets/book.js"></script>
 </body>
 </html>
