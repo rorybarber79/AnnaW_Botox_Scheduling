@@ -1,4 +1,4 @@
-# Renew Aesthetics — Botox Scheduler
+# Wrinkle Free with Whittington — Botox Scheduler
 
 A simple, static website for booking Botox appointments. Plain HTML/CSS/JS,
 no build step, no framework, no server.

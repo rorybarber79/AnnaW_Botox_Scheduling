@@ -563,6 +563,21 @@ footer.site-footer {
   .trust-strip {
     gap: 1.25rem 1.75rem;
   }
+
+  header.site-header .brand {
+    font-size: 1.05rem;
+  }
+}
+
+@media (max-width: 420px) {
+  header.site-header .brand {
+    font-size: 0.92rem;
+  }
+
+  header.site-header .brand img {
+    width: 24px;
+    height: 24px;
+  }
 }
 
 @media (max-width: 600px) {
