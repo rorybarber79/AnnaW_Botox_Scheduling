@@ -99,6 +99,10 @@
       <h2>You're booked!</h2>
       <p id="confirmation-details"></p>
       <div class="actions">
+        <a href="#" id="google-cal-link" class="btn secondary" target="_blank" rel="noopener" style="display:none;">Add to Google Calendar</a>
+        <button type="button" id="ics-download-btn" class="btn secondary" style="display:none;">Download Calendar File</button>
+      </div>
+      <div class="actions">
         <a href="index.html" class="btn secondary">Back to Home</a>
         <a href="book.html" class="btn secondary">Book Another</a>
       </div>
@@ -109,6 +113,7 @@
     &copy; 2026 Wrinkle Free with Whittington. For demonstration purposes only.
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script src="assets/nav.js"></script>
   <script type="module" src="assets/book.js"></script>
 </body>

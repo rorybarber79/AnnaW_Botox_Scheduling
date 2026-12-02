@@ -67,6 +67,38 @@ phone").
   with fake info (no SMS/email verification). Low stakes for a free-form
   FCFS sign-up, but worth knowing.
 
+## Calendar invites & email notifications
+
+**Already working, no setup needed:** every booking confirmation screen
+shows an **"Add to Google Calendar"** link and a **"Download Calendar
+File"** (.ics) button — the .ics one works with Apple Calendar, Outlook,
+and anything else that reads the standard calendar file format. The same
+two buttons appear next to every row in the admin **Bookings** table, so
+Anna can add any booking to her own calendar with one click, any time.
+
+**Optional: automatic email to Anna on every new booking.** Right now
+bookings don't email anyone — Anna has to check `admin.html`. To get an
+email the moment someone books (with the calendar link included):
+
+1. Go to [emailjs.com](https://www.emailjs.com) and create a free account
+   (200 emails/month free, no credit card).
+2. **Email Services** → **Add New Service** → connect Anna's Gmail (or any
+   email account) → note the **Service ID**.
+3. **Email Templates** → **Create New Template**. Use template variables
+   like `{{client_name}}`, `{{service}}`, `{{date}}`, `{{time}}`,
+   `{{location}}`, `{{client_phone}}`, `{{notes}}`, and
+   `{{google_calendar_link}}` in the subject/body — EmailJS fills these in
+   per booking. Set the "To email" field to `{{to_email}}`. Note the
+   **Template ID**.
+4. **Account → General** → copy the **Public Key**.
+5. Paste all three (plus Anna's notify email, already filled in) into
+   [`assets/emailjs-config.js`](assets/emailjs-config.js), replacing the
+   placeholders.
+6. Commit and push. From then on, every successful booking also sends
+   Anna an email. If it's not configured, or the email fails for any
+   reason, the booking itself still saves normally — email is a bonus
+   notification, never a dependency for booking to work.
+
 ## Running it locally
 
 No build step needed — just serve the folder (opening `index.html` directly

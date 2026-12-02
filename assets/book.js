@@ -2,6 +2,8 @@ import { configured } from './firebase.js';
 import { SERVICES, getServiceName } from './services.js';
 import { generateSlotTimes, getUpcomingEvents } from './events.js';
 import { getBookingsForEvent, addBooking, countBySlot } from './bookings.js';
+import { buildIcsContent, downloadIcs, googleCalendarLink } from './ics.js';
+import { notifyNewBooking } from './notify.js';
 
 const notConfiguredBanner = document.getElementById('not-configured');
 const eventPickerWrapper = document.getElementById('event-picker-wrapper');
@@ -17,6 +19,8 @@ const form = document.getElementById('booking-form');
 const submitBtn = document.getElementById('submit-btn');
 const confirmation = document.getElementById('confirmation');
 const confirmationDetails = document.getElementById('confirmation-details');
+const googleCalLink = document.getElementById('google-cal-link');
+const icsDownloadBtn = document.getElementById('ics-download-btn');
 
 SERVICES.forEach((svc) => {
   const opt = document.createElement('option');
@@ -186,6 +190,7 @@ form.addEventListener('submit', async (e) => {
       date: selectedEvent.date,
       location: selectedEvent.location,
       time: selectedSlot,
+      slotMinutes: selectedEvent.slotMinutes,
       service,
       name,
       phone,
@@ -196,9 +201,29 @@ form.addEventListener('submit', async (e) => {
 
     formWrapper.style.display = 'none';
     confirmation.style.display = 'block';
+    const serviceName = getServiceName(service);
+    const formattedDate = formatDate(selectedEvent.date);
     confirmationDetails.textContent =
-      `${getServiceName(service)} on ${formatDate(selectedEvent.date)} at ${selectedSlot}, ` +
+      `${serviceName} on ${formattedDate} at ${selectedSlot}, ` +
       `${selectedEvent.location}, for ${name}. A confirmation has been recorded.`;
+
+    const calEventInfo = {
+      date: booking.date,
+      time: booking.time,
+      slotMinutes: booking.slotMinutes,
+      location: booking.location,
+      summary: `${serviceName} — Wrinkle Free with Whittington`,
+      description: `Treatment: ${serviceName}\nClient: ${name}\nPhone: ${phone}`,
+    };
+    const googleUrl = googleCalendarLink(calEventInfo);
+    googleCalLink.href = googleUrl;
+    googleCalLink.style.display = 'inline-flex';
+    icsDownloadBtn.style.display = 'inline-flex';
+    icsDownloadBtn.onclick = () => {
+      downloadIcs(`appointment-${booking.date}-${booking.time.replace(':', '')}.ics`, buildIcsContent(calEventInfo));
+    };
+
+    notifyNewBooking({ booking, serviceName, formattedDate, googleCalendarUrl: googleUrl });
   } catch (err) {
     console.error('Failed to save booking', err);
     alert('Something went wrong saving your booking. Please try again.');

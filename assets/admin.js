@@ -7,6 +7,7 @@ import {
 import { addEvent, getAllEvents, deleteEvent } from './events.js';
 import { getAllBookings, deleteBooking } from './bookings.js';
 import { getServiceName } from './services.js';
+import { buildIcsContent, downloadIcs, googleCalendarLink } from './ics.js';
 
 const notConfiguredBanner = document.getElementById('not-configured');
 const loginCard = document.getElementById('login-card');
@@ -76,7 +77,7 @@ async function renderBookings() {
   bookingsTable.style.display = 'table';
   noBookings.style.display = 'none';
 
-  bookings.forEach((b) => {
+  bookings.forEach((b, i) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td>${b.date}</td>
@@ -86,9 +87,37 @@ async function renderBookings() {
       <td>${escapeHtml(b.name)}</td>
       <td>${escapeHtml(b.phone)}</td>
       <td>${escapeHtml(b.email)}</td>
+      <td>
+        <a href="#" class="btn secondary google-cal-btn" data-index="${i}" target="_blank" rel="noopener" style="padding:0.4rem 0.7rem;font-size:0.85rem;">Google</a>
+        <button type="button" class="btn secondary ics-btn" data-index="${i}" style="padding:0.4rem 0.7rem;font-size:0.85rem;">.ics</button>
+      </td>
       <td><button class="btn danger delete-booking-btn" data-id="${b.id}">Delete</button></td>
     `;
     bookingsBody.appendChild(tr);
+  });
+
+  function calEventInfoFor(b) {
+    const serviceName = getServiceName(b.service);
+    return {
+      date: b.date,
+      time: b.time,
+      slotMinutes: b.slotMinutes,
+      location: b.location,
+      summary: `${serviceName} — Wrinkle Free with Whittington`,
+      description: `Treatment: ${serviceName}\nClient: ${b.name}\nPhone: ${b.phone}`,
+    };
+  }
+
+  document.querySelectorAll('.google-cal-btn').forEach((btn) => {
+    const b = bookings[Number(btn.dataset.index)];
+    btn.href = googleCalendarLink(calEventInfoFor(b));
+  });
+
+  document.querySelectorAll('.ics-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const b = bookings[Number(btn.dataset.index)];
+      downloadIcs(`appointment-${b.date}-${b.time.replace(':', '')}.ics`, buildIcsContent(calEventInfoFor(b)));
+    });
   });
 
   document.querySelectorAll('.delete-booking-btn').forEach((btn) => {
